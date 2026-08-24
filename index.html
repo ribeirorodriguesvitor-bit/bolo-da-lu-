@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doces Encantos - Confeitaria Artesanal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #fff9f9;
+            color: #4a3b32;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background-color: #d87093;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Grid com 15 produtos */
+        .catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .product-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: #d87093;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .btn-add {
+            background-color: #d87093;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: #c45c7f;
+        }
+
+        /* Botão Flutuante do Carrinho */
+        .cart-float-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .cart-badge {
+            background: white;
+            color: #25D366;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Modal do Carrinho */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-checkout {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Doces Encantos</h1>
+        <p>Faça seu pedido diretamente pelo WhatsApp!</p>
+    </header>
+
+    <div class="container">
+        <div class="catalog" id="catalog">
+            <!-- Os 15 produtos serão inseridos aqui via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Botão Flutuante do Carrinho -->
+    <button class="cart-float-btn" onclick="openCart()">
+        🛒 Ver Carrinho <span class="cart-badge" id="cart-count">0</span>
+    </button>
+
+    <!-- Modal do Carrinho -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Seu Pedido</h2>
+                <button class="close-btn" onclick="closeCart()">&times;</button>
+            </div>
+            <div id="cart-items">
+                <!-- Itens do carrinho aparecem aqui -->
+            </div>
+            <div class="cart-total" id="cart-total">Total: R$ 0,00</div>
+            <button class="btn-checkout" onclick="sendToWhatsApp()">Finalizar Pedido no WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURAÇÃO: Insira o número da confeiteira com DDD (apenas números)
+        const telefoneConfeiteira = "5541999999999"; 
+
+        // Lista de 15 produtos com imagens genéricas do Unsplash
+        const products = [
+            { id: 1, name: "Bolo de Chocolate", price: 85.00, img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" },
+            { id: 2, name: "Bolo de Morango", price: 90.00, img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400" },
+            { id: 3, name: "Cupcake de Baunilha", price: 8.50, img: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=400" },
+            { id: 4, name: "Brigadeiro Gourmet (10 un)", price: 25.00, img: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=400" },
+            { id: 5, name: "Torta de Limão", price: 65.00, img: "https://images.unsplash.com/photo-1519869325930-281384150729?w=400" },
+            { id: 6, name: "Macarons Sortidos (6 un)", price: 30.00, img: "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=400" },
+            { id: 7, name: "Cheesecake de Frutas Vermelhas", price: 95.00, img: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400" },
+            { id: 8, name: "Bolo Red Velvet", price: 100.00, img: "https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=400" },
+            { id: 9, name: "Donuts Recheados (4 un)", price: 24.00, img: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400" },
+            { id: 10, name: "Bolo de Cenoura c/ Chocolate", price: 50.00, img: "https://images.unsplash.com/photo-1607290817806-e93c813ff329?w=400" },
+            { id: 11, name: "Brownie Tradicional", price: 10.00, img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400" },
+            { id: 12, name: "Pudim de Leite Condensado", price: 45.00, img: "https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?w=400" },
+            { id: 13, name: "Bolo Vulcão Ninho c/ Nutella", price: 75.00, img: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=400" },
+            { id: 14, name: "Beijinho de Coco (10 un)", price: 22.00, img: "https://images.unsplash.com/photo-1582293041079-7814c2f12063?w=400" },
+            { id: 15, name: "Torta de Maçã", price: 60.00, img: "https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?w=400" }
+        ];
+
+        let cart = [];
+
+        // Renderiza os produtos na página
+        function renderProducts() {
+            const catalog = document.getElementById('catalog');
+            catalog.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <img src="${product.img}" alt="${product.name}">
+                    <div class="product-info">
+                        <div class="product-title">${product.name}</div>
+                        <div class="product-price">R$ ${product.price.toFixed(2).replace('.', ',')}</div>
+                        <button class="btn-add" onclick="addToCart(${product.id})">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Adiciona item ao carrinho
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+        }
+
+        // Atualiza o contador e o conteúdo do carrinho
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+
+            const cartItemsContainer = document.getElementById('cart-items');
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = "<p>Seu carrinho está vazio.</p>";
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            ${item.quantity}x R$ ${item.price.toFixed(2).replace('.', ',')}
+                        </div>
+                        <div>
+                            R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const totalMoney = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cart-total').innerText = `Total: R$ ${totalMoney.toFixed(2).replace('.', ',')}`;
+        }
+
+        function openCart() {
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        // Envia a mensagem para o WhatsApp da confeiteira
+        function sendToWhatsApp() {
+            if (cart.length === 0) {
+                alert("Adicione pelo menos um item ao carrinho!");
+                return;
+            }
+
+            let message = "Olá! Gostaria de fazer o seguinte pedido:\n\n";
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                message += `• ${item.quantity}x ${item.name} - R$ ${subtotal.toFixed(2).replace('.', ',')}\n`;
+            });
+
+            message += `\n*Total do Pedido: R$ ${total.toFixed(2).replace('.', ',')}*`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${telefoneConfeiteira}?text=${encodedMessage}`;
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Inicializa a exibição dos produtos
+        renderProducts();
+    </script>
+</body>
+</html>
